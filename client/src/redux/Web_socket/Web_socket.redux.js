@@ -19,10 +19,13 @@ const P = {
 }
 export const WebSocketRedux = (state = state1, action) => {
     switch (action.type) {
-        case P.ADD_ID:
-            soket.send(JSON.stringify({ id: action.id, params: P.ADD_ID_S }))
-            !dispatch &&  (dispatch = action.dispatch)
+        case P.ADD_ID: {
+            !dispatch && (dispatch = action.dispatch)
+            const sendIdentity = () => soket.send(JSON.stringify({ token: action.token, params: P.ADD_ID_S }))
+            if (soket.readyState === WebSocket.OPEN) sendIdentity()
+            else soket.addEventListener('open', sendIdentity, { once: true })
             return state
+        }
         case P.SEND:
             console.log(action);
             soket.send(JSON.stringify({ data:action.data, params: P.SEND }))
@@ -58,8 +61,8 @@ export const close_conection = () => {
         return { type: P.CLOSE }
     }
 }
-export const R_FU_SOKET_ID = (id,dispatch) => {
-    return { id, type: P.ADD_ID,dispatch }
+export const R_FU_SOKET_ID = (token,dispatch) => {
+    return { token, type: P.ADD_ID,dispatch }
 }
 export const R_FU_SOKET_SEND_MESSAGE = (data) => {
    
