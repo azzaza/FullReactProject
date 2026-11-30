@@ -2,7 +2,7 @@
 
 const { send_message } = require("./soket_func")
 const config = require('config')
-const { bindSocketUser, messageForSocketUser } = require('./help/socketAuth')
+const { bindSocketUser, messageForSocketUser, findSocketUser } = require('./help/socketAuth')
 
 
 
@@ -45,7 +45,7 @@ const message = async (data, req, client) => {
             try {
                 authenticatedData = messageForSocketUser(client, D.data)
             } catch (error) {
-                client.close(1008, 'Authentication required')
+                client.close(1008, 'Authentication required or expired')
                 return
             }
 
@@ -76,11 +76,7 @@ const message = async (data, req, client) => {
 
 
 
-const findUser = (_id) => Users.find(client => {
-
-    return client.paramsUser._id === _id
-
-})
+const findUser = (_id) => findSocketUser(Users, _id)
 
 
 
