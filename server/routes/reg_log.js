@@ -120,17 +120,7 @@ router.post(
         async (req, res) => {
             try {
            
-        const token = req.headers.autorization;
-          
-         const dataUser = await jwt.verify(token,config.get('slovo'),(err,ans)=>({err,ans}))
-        
-         if(dataUser.err) return res.status(400).json({
-             message : 'token not life'
-         })
-
-      
-
-            const user = await User.findOne({_id :  dataUser.ans.userId })
+            const user = await User.findOne({ _id: req.user.userId })
 
             if (!user) {
                 return res.status(404).json({

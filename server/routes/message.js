@@ -12,7 +12,7 @@ router.get(
         try {
             const limit = 10;
 
-            const myUser = await Users.findOne({ _id: req.headers._id })
+            const myUser = await Users.findOne({ _id: req.user.userId })
 
 
            
@@ -42,7 +42,7 @@ router.get(
         try {
             const Another_id = req.params.Userid;
 
-            const myUser = await Users.findOne({ _id: req.headers._id })
+            const myUser = await Users.findOne({ _id: req.user.userId })
             const userAnother = await Users.findOne({ _id: Another_id })
 
             if (!userAnother) {
@@ -54,11 +54,11 @@ router.get(
             
 
             if (!my_message) {
-                const name = Another_id === req.headers._id ? 'Saved Messages' : userAnother.name
+                const name = Another_id === req.user.userId ? 'Saved Messages' : userAnother.name
                 const newChat = creatMessageUser(Another_id, name, userAnother.page_name)
                 my_message = newChat
 
-                await Users.updateMany({ _id: req.headers._id }, { $set: { message: [...myUser.message, newChat] } })
+                await Users.updateMany({ _id: req.user.userId }, { $set: { message: [...myUser.message, newChat] } })
             }
 
             return res.status(201).json({ massage: 'win' , chat:my_message})
@@ -77,7 +77,7 @@ router.get(
     async (req,res)=>{
         try{
             const another_id = req.params.Userid;
-            const myUser = await Users.findOne({ _id: req.headers._id })
+            const myUser = await Users.findOne({ _id: req.user.userId })
             
             const chat=myUser.message.find(e=>e._id==another_id)
             
@@ -107,7 +107,7 @@ router.get(
             const limit = 50 //!
 
             const another_page_name = req.params.Userid;
-            const my_id = req.headers._id
+            const my_id = req.user.userId
             const myUser = await Users.findOne({ _id: my_id })
             const userAnother = await Users.findOne({ page_name: another_page_name })
             const another_id = userAnother._id
@@ -151,7 +151,7 @@ router.post(
     auto,
     async (req, res) => {
         try {
-            const my_id = req.headers._id
+            const my_id = req.user.userId
             const { id, text, messageID } = req.body
             const myUser = await Users.findOne({ _id: my_id })
             const anotherUser = await Users.findOne({ page_name: id })
@@ -238,7 +238,7 @@ router.post(
         try{
             const remove_arr=req.body.remove
             const another_id = req.body.id
-            const my_id = req.headers._id
+            const my_id = req.user.userId
             const myUser = await Users.findOne({ _id: my_id })
             const chat = myUser.message.find(e => e._id == another_id)
 
@@ -269,7 +269,7 @@ router.post(//remove chat
         try {
            
             const another_id = req.body.id
-            const my_id = req.headers._id
+            const my_id = req.user.userId
             const myUser = await Users.findOne({ _id: my_id })
             
             const changed_arr = myUser.message.filter(e => e._id != another_id)
@@ -294,7 +294,7 @@ router.post(
         
         const text=req.body.text
         const another_id=req.body._id
-        const my_id=req.headers._id
+        const my_id=req.user.userId
 
         const myUser= await Users.findOne({_id:my_id})
         

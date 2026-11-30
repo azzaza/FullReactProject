@@ -1,6 +1,8 @@
 // const WebSoketServer = require('ws')
 
 const { send_message } = require("./soket_func")
+const config = require('config')
+const { bindSocketUser, messageForSocketUser } = require('./help/socketAuth')
 
 
 
@@ -29,25 +31,37 @@ const message = async (data, req, client) => {
 
     switch (D.params) {
         case P.ADD_ID_S:
-            client.paramsUser = {};
-            client.paramsUser._id = D.id;
+            try {
+                bindSocketUser(client, D.token, config.get('slovo'))
+            } catch (error) {
+                client.close(1008, 'Authentication required')
+                return
+            }
 
             return client.send(creatM(P.ADD_ID_S))
         case P.SEND:
 
+            let authenticatedData
+            try {
+                authenticatedData = messageForSocketUser(client, D.data)
+            } catch (error) {
+                client.close(1008, 'Authentication required')
+                return
+            }
+
             const m = {
-                message: await send_message(D.data),
+                message: await send_message(authenticatedData),
                 id: ''
             }
 
-            client.send(creatM(P.SOKET_ADD, { ...m, id: D.data.another_id }))
+            client.send(creatM(P.SOKET_ADD, { ...m, id: authenticatedData.another_id }))
 
-            const another_user = await findUser(D.data.another_id)
+            const another_user = await findUser(authenticatedData.another_id)
 
-            if (D.data.another_id != D.data.my_id) {
+            if (authenticatedData.another_id != authenticatedData.my_id) {
 
                 delete m.message.myMessage
-                another_user && another_user.send(creatM(P.SOKET_ADD, { ...m, id: D.data.my_id }))
+                another_user && another_user.send(creatM(P.SOKET_ADD, { ...m, id: authenticatedData.my_id }))
             }
 
 

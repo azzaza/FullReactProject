@@ -46,7 +46,7 @@ export const log_in = (data) => dispatch => {
         
             change_U_userApi(e.data.jwtToken, e.data.user._id)
             change_M_userApi(e.data.jwtToken, e.data.user._id)
-            dispatch(R_FU_SOKET_ID(e.data.user._id,dispatch))
+            dispatch(R_FU_SOKET_ID(e.data.jwtToken,dispatch))
 
             dispatch(R_FU_USER_LOG_IN(e.data.user))
         })
@@ -62,7 +62,7 @@ export const autorisation = () => dispatch => {
                 .then(e => {
                     change_U_userApi(token, e.data.user._id)
                     change_M_userApi(token, e.data.user._id)
-                    dispatch(R_FU_SOKET_ID(e.data.user._id,dispatch))
+                    dispatch(R_FU_SOKET_ID(token,dispatch))
 
                     dispatch(R_FU_USER_LOG_IN(e.data.user))
 

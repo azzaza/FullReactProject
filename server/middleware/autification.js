@@ -1,26 +1,18 @@
-
 const jwt = require('jsonwebtoken')
 const config = require('config')
 
+module.exports = (req, res, next) => {
+    const token = req.headers.autorization
 
-module.exports =async (req,res,next) => {
+    try {
+        const user = jwt.verify(token, config.get('slovo'))
+        if (!user.userId) {
+            return res.status(401).json({ message: 'Invalid or expired token' })
+        }
 
-    try{
-
-
-        const token = req.headers.autorization;
-       
-        const dataUser = await jwt.verify(token,config.get('slovo'),(err,ans)=>({err,ans}))
-         if(dataUser.err) return res.status(400).json({
-             message : 'token not life'
-         })
-      
-             next()
-        
-        
-
-    } catch(e){
-        res.status(400).json({massage : "no token"})
+        req.user = user
+        return next()
+    } catch (error) {
+        return res.status(401).json({ message: 'Invalid or expired token' })
     }
-
 }

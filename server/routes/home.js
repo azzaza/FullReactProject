@@ -1,6 +1,7 @@
 const { Router } = require('express')
 const router = Router();
 const Home = require('../models/user')
+const publicDataUser = require('../help/user').publicDataUser
 
 
 
@@ -19,7 +20,7 @@ async (req,res)=>{
         })
     }
     
-    res.status(201).json({ massage: 'win', user })
+    res.status(200).json({ massage: 'win', user: publicDataUser(user) })
 
     }
     catch(e){
