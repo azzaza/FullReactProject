@@ -1,6 +1,10 @@
+require('dotenv').config({ path: require('path').join(__dirname, '.env') })
 const express = require('express')
 const moongose = require('mongoose')
 const config = require('config')
+if (!config.has('moongose') || !config.has('slovo')) {
+    throw new Error('Set MONGODB_URI and JWT_SECRET in server/.env or the environment')
+}
 // rout
 const reg_log_rout= require('./routes/reg_log')
 const home_rout=require('./routes/home')

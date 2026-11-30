@@ -1,0 +1,4 @@
+{
+  "moongose": "MONGODB_URI",
+  "slovo": "JWT_SECRET"
+}
